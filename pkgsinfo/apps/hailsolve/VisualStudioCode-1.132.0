@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>_metadata</key>
+	<dict>
+		<key>created_by</key>
+		<string>sales</string>
+		<key>creation_date</key>
+		<date>2026-08-10T18:32:08Z</date>
+		<key>munki_version</key>
+		<string>7.1.2.5700</string>
+		<key>os_version</key>
+		<string>15.7.7</string>
+	</dict>
+	<key>autoremove</key>
+	<false/>
+	<key>catalogs</key>
+	<array>
+		<string>production</string>
+		<string>testing</string>
+	</array>
+	<key>category</key>
+	<string>Development</string>
+	<key>description</key>
+	<string>Visual Studio Code is a code editor for macOS.</string>
+	<key>developer</key>
+	<string>Microsoft</string>
+	<key>display_name</key>
+	<string>Visual Studio Code</string>
+	<key>installer_item_hash</key>
+	<string>e1d43446be88c99396c90d6b86f605cd29318c809a8be375e4591c0be7b39221</string>
+	<key>installer_item_location</key>
+	<string>apps/hailsolve/VSCode-darwin-universal-1.132.0.dmg</string>
+	<key>installer_item_size</key>
+	<integer>488007</integer>
+	<key>installer_type</key>
+	<string>copy_from_dmg</string>
+	<key>installs</key>
+	<array>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>com.microsoft.VSCode</string>
+			<key>CFBundleName</key>
+			<string>Code</string>
+			<key>CFBundleShortVersionString</key>
+			<string>1.132.0</string>
+			<key>CFBundleVersion</key>
+			<string>1.132.0</string>
+			<key>minosversion</key>
+			<string>12.0</string>
+			<key>path</key>
+			<string>/Applications/Visual Studio Code.app</string>
+			<key>type</key>
+			<string>application</string>
+			<key>version_comparison_key</key>
+			<string>CFBundleShortVersionString</string>
+		</dict>
+	</array>
+	<key>items_to_copy</key>
+	<array>
+		<dict>
+			<key>destination_path</key>
+			<string>/Applications</string>
+			<key>source_item</key>
+			<string>Visual Studio Code.app</string>
+		</dict>
+	</array>
+	<key>minimum_os_version</key>
+	<string>12.0</string>
+	<key>name</key>
+	<string>VisualStudioCode</string>
+	<key>supported_architectures</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<key>uninstall_method</key>
+	<string>remove_copied_items</string>
+	<key>uninstallable</key>
+	<true/>
+	<key>version</key>
+	<string>1.132.0</string>
+</dict>
+</plist>

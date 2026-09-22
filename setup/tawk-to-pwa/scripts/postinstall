@@ -1,0 +1,109 @@
+#!/bin/zsh
+
+set -euo pipefail
+
+app_path="/Applications/Tawk.to.app"
+source_path="/private/tmp/tawk-to-webapp.js"
+plist_path="$app_path/Contents/Info.plist"
+resources_path="$app_path/Contents/Resources"
+
+/bin/rm -rf "$app_path"
+
+/bin/cat > "$source_path" <<'JXA'
+ObjC.import("Cocoa");
+ObjC.import("WebKit");
+
+var app = $.NSApplication.sharedApplication;
+var delegate = $.NSObject.alloc.init;
+var window = null;
+
+delegate.applicationDidFinishLaunching = function () {
+  app.setActivationPolicy($.NSApplicationActivationPolicyRegular);
+
+  var style = $.NSWindowStyleMaskTitled |
+    $.NSWindowStyleMaskClosable |
+    $.NSWindowStyleMaskMiniaturizable |
+    $.NSWindowStyleMaskResizable;
+
+  var frame = $.NSMakeRect(0, 0, 1200, 820);
+  window = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(
+    frame,
+    style,
+    $.NSBackingStoreBuffered,
+    false
+  );
+
+  window.setTitle("Tawk.to");
+  window.center;
+  window.makeKeyAndOrderFront(null);
+
+  var config = $.WKWebViewConfiguration.alloc.init;
+  var webView = $.WKWebView.alloc.initWithFrameConfiguration(
+    window.contentView.bounds,
+    config
+  );
+  webView.setAutoresizingMask(
+    $.NSViewWidthSizable | $.NSViewHeightSizable
+  );
+
+  var url = $.NSURL.URLWithString("https://dashboard.tawk.to/");
+  var request = $.NSURLRequest.requestWithURL(url);
+  webView.loadRequest(request);
+
+  window.contentView.addSubview(webView);
+  app.activateIgnoringOtherApps(true);
+};
+
+delegate.applicationShouldTerminateAfterLastWindowClosed = function () {
+  return true;
+};
+
+app.setDelegate(delegate);
+app.run;
+JXA
+
+/usr/bin/osacompile -l JavaScript -o "$app_path" "$source_path"
+/bin/rm -f "$source_path"
+
+/usr/libexec/PlistBuddy -c "Set :CFBundleName Tawk.to" "$plist_path"
+/usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Tawk.to" "$plist_path" 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Tawk.to" "$plist_path"
+/usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string com.hailsolve.tawk-to-pwa" "$plist_path" 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.hailsolve.tawk-to-pwa" "$plist_path"
+/usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 2.0" "$plist_path" 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0" "$plist_path"
+/usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 4" "$plist_path" 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 4" "$plist_path"
+/usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 12.0" "$plist_path" 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 12.0" "$plist_path"
+
+for key in \
+  LSMinimumSystemVersionByArchitecture \
+  LSRequiresCarbon \
+  NSAppleEventsUsageDescription \
+  NSAppleMusicUsageDescription \
+  NSCalendarsUsageDescription \
+  NSCameraUsageDescription \
+  NSContactsUsageDescription \
+  NSHomeKitUsageDescription \
+  NSMicrophoneUsageDescription \
+  NSPhotoLibraryUsageDescription \
+  NSRemindersUsageDescription \
+  NSSiriUsageDescription \
+  NSSystemAdministrationUsageDescription; do
+  /usr/libexec/PlistBuddy -c "Delete :$key" "$plist_path" 2>/dev/null || true
+done
+
+if [[ -f "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/InternetLocation.icns" ]]; then
+  /bin/cp "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/InternetLocation.icns" "$resources_path/applet.icns"
+elif [[ -f "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericURLIcon.icns" ]]; then
+  /bin/cp "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericURLIcon.icns" "$resources_path/applet.icns"
+fi
+
+/bin/rm -rf "$app_path/Contents/_CodeSignature"
+/usr/bin/codesign --force --deep --sign - "$app_path" >/dev/null 2>&1 || true
+
+/usr/sbin/chown -R root:wheel "$app_path"
+/bin/chmod -R go+rX "$app_path"
+
+exit 0

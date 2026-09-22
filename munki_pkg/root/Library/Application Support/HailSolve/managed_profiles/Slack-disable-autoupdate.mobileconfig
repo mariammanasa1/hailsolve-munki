@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>PayloadDescription</key>
+		<string>Disables automatic updates for the Slack desktop client.</string>
+		<key>PayloadDisplayName</key>
+		<string>Slack - Disable Auto Updates</string>
+		<key>PayloadIdentifier</key>
+		<string>com.hailsolve.slack.disableautoupdate</string>
+		<key>PayloadOrganization</key>
+		<string>HailSolve</string>
+		<key>PayloadRemovalDisallowed</key>
+		<false/>
+		<key>PayloadScope</key>
+		<string>System</string>
+		<key>PayloadType</key>
+		<string>Configuration</string>
+		<key>PayloadUUID</key>
+		<string>A6E0B195-2CC3-4A59-A8F8-C50DCE4BB42E</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+		<key>PayloadContent</key>
+		<array>
+			<dict>
+				<key>PayloadDisplayName</key>
+				<string>Slack Managed Preferences</string>
+				<key>PayloadIdentifier</key>
+				<string>com.hailsolve.slack.disableautoupdate.settings</string>
+				<key>PayloadType</key>
+				<string>com.apple.ManagedClient.preferences</string>
+				<key>PayloadUUID</key>
+				<string>D8F7B5E1-72A4-4B2E-BB12-3D79FC5A9A9A</string>
+				<key>PayloadVersion</key>
+				<integer>1</integer>
+				<key>PayloadContent</key>
+				<dict>
+					<key>com.tinyspeck.slackmacgap</key>
+					<dict>
+						<key>Forced</key>
+						<array>
+							<dict>
+								<key>mcx_preference_settings</key>
+								<dict>
+									<key>AutoUpdate</key>
+									<false/>
+									<!-- Slack may not use Sparkle; AutoUpdate is the known key for Slack's updater. -->
+								</dict>
+							</dict>
+						</array>
+					</dict>
+				</dict>
+				</dict>
+			</array>
+		</dict>
+	</plist>

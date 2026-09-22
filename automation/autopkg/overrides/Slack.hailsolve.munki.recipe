@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>HailSolve override: imports the latest universal Slack DMG into the production Munki catalog.</string>
+	<key>Identifier</key>
+	<string>com.hailsolve.autopkg.munki.Slack</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/hailsolve</string>
+		<key>NAME</key>
+		<string>Slack</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>blocking_applications</key>
+			<array>
+				<string>Slack</string>
+			</array>
+			<key>catalogs</key>
+			<array>
+				<string>production</string>
+			</array>
+			<key>category</key>
+			<string>Communication</string>
+			<key>description</key>
+			<string>Slack is a platform for team communication.</string>
+			<key>developer</key>
+			<string>Slack</string>
+			<key>display_name</key>
+			<string>Slack</string>
+			<key>icon_name</key>
+			<string>Slack.png</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>unattended_install</key>
+			<false/>
+			<key>unattended_uninstall</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.0.0</string>
+	<key>ParentRecipe</key>
+	<string>com.github.kevinmcox.munki.Slack-dmg</string>
+	<key>ParentRecipeTrustInfo</key>
+	<dict>
+		<key>non_core_processors</key>
+		<dict/>
+		<key>parent_recipes</key>
+		<dict>
+			<key>com.github.kevinmcox.download.Slack-dmg</key>
+			<dict>
+				<key>git_hash</key>
+				<string>6313efa2e26f68454afa6d332578ebe5c52a6e4c</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.kevinmcox-recipes/Slack/Slack-dmg.download.recipe</string>
+				<key>sha256_hash</key>
+				<string>88e77e1da75de5e9c1bf9912a39ebbd6b8297e742d0c81b28c6938fe6911fecd</string>
+			</dict>
+			<key>com.github.kevinmcox.munki.Slack-dmg</key>
+			<dict>
+				<key>git_hash</key>
+				<string>6313efa2e26f68454afa6d332578ebe5c52a6e4c</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.kevinmcox-recipes/Slack/Slack-dmg.munki.recipe</string>
+				<key>sha256_hash</key>
+				<string>9e75776254faeef42299682eede53b8bd829e49eb8e6476b71bdfb0b2dc5a1b9</string>
+			</dict>
+		</dict>
+	</dict>
+</dict>
+</plist>

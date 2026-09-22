@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>HailSolve override: imports the latest Google Earth Pro package into the production Munki catalog using the existing Munki item name.</string>
+	<key>Identifier</key>
+	<string>com.hailsolve.autopkg.munki.GoogleEarthPro</string>
+	<key>Input</key>
+	<dict>
+		<key>DERIVE_MIN_OS</key>
+		<string>YES</string>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/hailsolve</string>
+		<key>NAME</key>
+		<string>Install Google Earth Pro </string>
+		<key>pkginfo</key>
+		<dict>
+			<key>catalogs</key>
+			<array>
+				<string>production</string>
+			</array>
+			<key>description</key>
+			<string>Google Earth Pro desktop application.</string>
+			<key>developer</key>
+			<string>Google</string>
+			<key>display_name</key>
+			<string>Google Earth Pro</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>unattended_install</key>
+			<false/>
+			<key>unattended_uninstall</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.7</string>
+	<key>ParentRecipe</key>
+	<string>com.github.dataJAR-recipes.munki.Google Earth Pro</string>
+	<key>ParentRecipeTrustInfo</key>
+	<dict>
+		<key>non_core_processors</key>
+		<dict/>
+		<key>parent_recipes</key>
+		<dict>
+			<key>com.github.dataJAR-recipes.download.Google Earth Pro</key>
+			<dict>
+				<key>git_hash</key>
+				<string>231101272ef1c5f179257d6e38227ab6e3bb3f05</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.dataJAR-recipes/Google Earth Pro/Google Earth Pro.download.recipe</string>
+				<key>sha256_hash</key>
+				<string>efa8359d49a4a5a05921a4ba0333e18ab1c39a7a4c3f9cd5bf6b63ea7d76ddf3</string>
+			</dict>
+			<key>com.github.dataJAR-recipes.munki.Google Earth Pro</key>
+			<dict>
+				<key>git_hash</key>
+				<string>231101272ef1c5f179257d6e38227ab6e3bb3f05</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.dataJAR-recipes/Google Earth Pro/Google Earth Pro.munki.recipe</string>
+				<key>sha256_hash</key>
+				<string>244b88e4f0b2e82643be0e91bca08b6f7e2aaf8dc40b963b3ce0d6bd183e5ecb</string>
+			</dict>
+		</dict>
+	</dict>
+</dict>
+</plist>

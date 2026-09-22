@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadDescription</key><string>Allows Visual Studio Code to check for and install application updates.</string>
+<key>PayloadDisplayName</key><string>Visual Studio Code - Allow Updates</string>
+<key>PayloadIdentifier</key><string>com.hailsolve.vscode.disableautoupdate</string>
+<key>PayloadOrganization</key><string>HailSolve</string>
+<key>PayloadRemovalDisallowed</key><false/>
+<key>PayloadScope</key><string>System</string>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadUUID</key><string>2A6E8B4C-5D1F-4E2A-92D1-8F6C3B7D0E9F</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadContent</key><array><dict>
+<key>PayloadDisplayName</key><string>Visual Studio Code Update Policy</string>
+<key>PayloadIdentifier</key><string>com.hailsolve.vscode.disableautoupdate.settings</string>
+<key>PayloadType</key><string>com.apple.ManagedClient.preferences</string>
+<key>PayloadUUID</key><string>8E7C6A5B-4D3F-4B1A-A3C2-0B2E5D6F7A8B</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadContent</key><dict><key>com.microsoft.VSCode</key><dict>
+<key>Forced</key><array><dict><key>mcx_preference_settings</key><dict>
+<key>UpdateMode</key><string>default</string>
+</dict></dict></array>
+</dict></dict>
+</dict></array>
+</dict></plist>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>_metadata</key>
+	<dict>
+		<key>created_by</key>
+		<string>sales</string>
+		<key>creation_date</key>
+		<date>2026-05-26T18:45:27Z</date>
+		<key>munki_version</key>
+		<string>7.1.2.5700</string>
+		<key>os_version</key>
+		<string>15.7.7</string>
+	</dict>
+	<key>autoremove</key>
+	<false/>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+		<string>production</string>
+	</array>
+	<key>category</key>
+	<string></string>
+	<key>description</key>
+	<string></string>
+	<key>developer</key>
+	<string>Zoom</string>
+	<key>display_name</key>
+	<string>Zoom</string>
+	<key>installed_size</key>
+	<integer>466083</integer>
+	<key>installer_item_hash</key>
+	<string>65e4e0aea92962e9921a56effcef3f18a00b9ece1b35a1494770a057832cc1be</string>
+	<key>installer_item_location</key>
+	<string>apps/hailsolve/zoomusInstallerFull-7.0.5.81138.pkg</string>
+	<key>installer_item_size</key>
+	<integer>190907</integer>
+	<key>name</key>
+	<string>Zoom</string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>installed_size</key>
+			<integer>466083</integer>
+			<key>packageid</key>
+			<string>us.zoom.pkg.videomeeting</string>
+			<key>version</key>
+			<string>7.0.5.81138</string>
+		</dict>
+	</array>
+	<key>unattended_install</key>
+	<false/>
+	<key>unattended_uninstall</key>
+	<false/>
+	<key>uninstall_method</key>
+	<string>removepackages</string>
+	<key>uninstallable</key>
+	<true/>
+	<key>version</key>
+	<string>7.0.5.81138</string>
+</dict>
+</plist>

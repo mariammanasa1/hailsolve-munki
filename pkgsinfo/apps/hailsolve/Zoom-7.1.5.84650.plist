@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>_metadata</key>
+	<dict>
+		<key>created_by</key>
+		<string>sales</string>
+		<key>creation_date</key>
+		<date>2026-07-20T14:34:50Z</date>
+		<key>munki_version</key>
+		<string>7.1.2.5700</string>
+		<key>os_version</key>
+		<string>15.7.7</string>
+	</dict>
+	<key>autoremove</key>
+	<false/>
+	<key>blocking_applications</key>
+	<array>
+		<string>zoom.us</string>
+	</array>
+	<key>catalogs</key>
+	<array>
+		<string>production</string>
+	</array>
+	<key>description</key>
+	<string>Zoom video conferencing client.</string>
+	<key>developer</key>
+	<string>Zoom</string>
+	<key>display_name</key>
+	<string>Zoom</string>
+	<key>installed_size</key>
+	<integer>814320</integer>
+	<key>installer_item_hash</key>
+	<string>98b28adbe20c5ea17b05bd4091607813afb5d8fea9697a4895f1f06fb591c497</string>
+	<key>installer_item_location</key>
+	<string>apps/hailsolve/Zoom-7.1.5.84650.pkg</string>
+	<key>installer_item_size</key>
+	<integer>354526</integer>
+	<key>installs</key>
+	<array>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>us.zoom.xos</string>
+			<key>CFBundleName</key>
+			<string>zoom.us</string>
+			<key>CFBundleShortVersionString</key>
+			<string>7.1.5 (84650)</string>
+			<key>CFBundleVersion</key>
+			<string>7.1.5.84650</string>
+			<key>minosversion</key>
+			<string>10.15</string>
+			<key>path</key>
+			<string>/Applications/zoom.us.app</string>
+			<key>type</key>
+			<string>application</string>
+			<key>version_comparison_key</key>
+			<string>CFBundleVersion</string>
+		</dict>
+	</array>
+	<key>minimum_os_version</key>
+	<string>10.15</string>
+	<key>name</key>
+	<string>Zoom</string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>installed_size</key>
+			<integer>814320</integer>
+			<key>packageid</key>
+			<string>us.zoom.pkg.videomeeting</string>
+			<key>version</key>
+			<string>7.1.5.84650</string>
+		</dict>
+	</array>
+	<key>unattended_install</key>
+	<false/>
+	<key>unattended_uninstall</key>
+	<false/>
+	<key>uninstall_method</key>
+	<string>removepackages</string>
+	<key>uninstallable</key>
+	<true/>
+	<key>version</key>
+	<string>7.1.5.84650</string>
+</dict>
+</plist>

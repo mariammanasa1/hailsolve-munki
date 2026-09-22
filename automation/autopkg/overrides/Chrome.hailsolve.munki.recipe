@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>HailSolve override: imports the latest Google Chrome DMG into the production Munki catalog using the existing Chrome item name.</string>
+	<key>Identifier</key>
+	<string>com.hailsolve.autopkg.munki.Chrome</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/hailsolve</string>
+		<key>NAME</key>
+		<string>Chrome</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>blocking_applications</key>
+			<array>
+				<string>Google Chrome</string>
+			</array>
+			<key>catalogs</key>
+			<array>
+				<string>production</string>
+			</array>
+			<key>category</key>
+			<string>Internet</string>
+			<key>description</key>
+			<string>Google Chrome web browser.</string>
+			<key>developer</key>
+			<string>Google</string>
+			<key>display_name</key>
+			<string>Google Chrome</string>
+			<key>icon_name</key>
+			<string>Chrome.png</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>unattended_install</key>
+			<false/>
+			<key>unattended_uninstall</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>0.2.0</string>
+	<key>ParentRecipe</key>
+	<string>com.github.autopkg.munki.google-chrome</string>
+	<key>ParentRecipeTrustInfo</key>
+	<dict>
+		<key>non_core_processors</key>
+		<dict/>
+		<key>parent_recipes</key>
+		<dict>
+			<key>com.github.autopkg.download.googlechrome</key>
+			<dict>
+				<key>git_hash</key>
+				<string>cd107d434d771a9f1ef8992dc3e4ce2adccabf7c</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.recipes/GoogleChrome/GoogleChrome.download.recipe</string>
+				<key>sha256_hash</key>
+				<string>419e497c11d1bc21594f4414f7176541b18c73a73e366fa45c076a4856299783</string>
+			</dict>
+			<key>com.github.autopkg.munki.google-chrome</key>
+			<dict>
+				<key>git_hash</key>
+				<string>5f5db38265797f1754def56335de7bfc75811305</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.recipes/GoogleChrome/GoogleChrome.munki.recipe</string>
+				<key>sha256_hash</key>
+				<string>8fd2feaa1c196109ee3bc4149b2447936782336f913c39875a4ad6c3e6dc4baa</string>
+			</dict>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+	</array>
+	<key>managed_installs</key>
+	<array>
+		<string>HailSolve-disable-autoupdate</string>
+		<string>Corporate Wallpaper Update</string>
+		<string>MunkiNotificationPreferences</string>
+		<string>munkitools</string>
+	</array>
+		<key>optional_installs</key>
+		<array>
+			<string>VisualStudioCode</string>
+		</array>
+	</dict>
+</plist>

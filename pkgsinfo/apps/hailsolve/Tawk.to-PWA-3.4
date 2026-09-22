@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>_metadata</key>
+	<dict>
+		<key>created_by</key>
+		<string>sales</string>
+		<key>creation_date</key>
+		<date>2026-06-08T19:26:17Z</date>
+		<key>munki_version</key>
+		<string>7.1.2.5700</string>
+		<key>os_version</key>
+		<string>15.7.7</string>
+	</dict>
+	<key>autoremove</key>
+	<false/>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+		<string>production</string>
+	</array>
+	<key>category</key>
+	<string>Communication</string>
+	<key>description</key>
+	<string>Native universal WebKit desktop app for the tawk.to dashboard with branded app icon.</string>
+	<key>developer</key>
+	<string>tawk.to</string>
+	<key>display_name</key>
+	<string>Tawk.to</string>
+	<key>installed_size</key>
+	<integer>650</integer>
+	<key>installer_item_hash</key>
+	<string>b73b5d4c1103e7eedbe4b110939e7aa3ddf906a78dd9ddf04d1304f3b6e0783c</string>
+	<key>installer_item_location</key>
+	<string>apps/hailsolve/Tawk.to-PWA-1.0.pkg</string>
+	<key>installer_item_size</key>
+	<integer>246</integer>
+	<key>installs</key>
+	<array>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>com.hailsolve.tawk-to-pwa</string>
+			<key>CFBundleName</key>
+			<string>Tawk.to</string>
+			<key>CFBundleShortVersionString</key>
+			<string>3.4</string>
+			<key>CFBundleVersion</key>
+			<string>9</string>
+			<key>path</key>
+			<string>/Applications/Tawk.to.app</string>
+			<key>type</key>
+			<string>application</string>
+			<key>version_comparison_key</key>
+			<string>CFBundleShortVersionString</string>
+		</dict>
+	</array>
+	<key>minimum_os_version</key>
+	<string>12.0</string>
+	<key>name</key>
+	<string>Tawk.to-PWA</string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>installed_size</key>
+			<integer>4</integer>
+			<key>packageid</key>
+			<string>com.hailsolve.tawk-to-pwa</string>
+			<key>version</key>
+			<string>3.4</string>
+		</dict>
+	</array>
+	<key>unattended_install</key>
+	<true/>
+	<key>unattended_uninstall</key>
+	<true/>
+	<key>uninstall_method</key>
+	<string>uninstall_script</string>
+	<key>uninstall_script</key>
+	<string>#!/bin/zsh
+
+/bin/rm -rf /Applications/Tawk.to.app
+/usr/sbin/pkgutil --forget com.hailsolve.tawk-to-pwa
+
+exit 0</string>
+	<key>uninstallable</key>
+	<true/>
+	<key>version</key>
+	<string>3.4</string>
+</dict>
+</plist>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadDescription</key><string>Disables Google-managed application updates so updates can be delivered by Managed Software Center.</string>
+<key>PayloadDisplayName</key><string>Google Apps - Disable Auto Updates</string>
+<key>PayloadIdentifier</key><string>com.hailsolve.chrome.disableautoupdate</string>
+<key>PayloadOrganization</key><string>HailSolve</string>
+<key>PayloadRemovalDisallowed</key><false/>
+<key>PayloadScope</key><string>System</string>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadUUID</key><string>9C2F4E6B-1A34-4C25-8F2E-0B9D7A8E4E2A</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadContent</key><array><dict>
+<key>PayloadDisplayName</key><string>Google Update Managed Preferences</string>
+<key>PayloadIdentifier</key><string>com.hailsolve.chrome.disableautoupdate.settings</string>
+<key>PayloadType</key><string>com.apple.ManagedClient.preferences</string>
+<key>PayloadUUID</key><string>F1D2C3B4-A5E6-4F78-9123-ABCDEF012345</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadContent</key><dict><key>com.google.Keystone</key><dict>
+<key>Forced</key><array><dict><key>mcx_preference_settings</key><dict>
+<key>updatePolicies</key><dict><key>global</key><dict><key>UpdateDefault</key><integer>3</integer></dict></dict>
+</dict></dict></array>
+</dict></dict>
+</dict></array>
+</dict></plist>

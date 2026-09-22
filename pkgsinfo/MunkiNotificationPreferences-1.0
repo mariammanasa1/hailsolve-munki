@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>production</string>
+		<string>testing</string>
+	</array>
+	<key>category</key>
+	<string>Configuration</string>
+	<key>description</key>
+	<string>Enables Managed Software Center notifications, assisted application quit/relaunch, installation of non-blocked updates, and resilient download retries.</string>
+	<key>display_name</key>
+	<string>Munki Notification Preferences</string>
+	<key>installcheck_script</key>
+	<string>#!/bin/zsh
+
+PREFS="/Library/Preferences/ManagedInstalls"
+
+needs_install=0
+
+check_value() {
+	local key="$1"
+	local expected="$2"
+	local actual
+
+	actual=$(/usr/bin/defaults read "$PREFS" "$key" 2&gt;/dev/null || true)
+	if [[ "$actual" != "$expected" ]]; then
+		needs_install=1
+	fi
+}
+
+check_value "SuppressUserNotification" "0"
+check_value "DaysBetweenNotifications" "1"
+check_value "UseNotificationCenterDays" "3"
+check_value "AggressiveUpdateNotificationDays" "7"
+check_value "MSCOfferToQuitBlockingApps" "1"
+check_value "MSCOfferToForceQuitBlockingApps" "1"
+check_value "MSCOfferToUpdateOthers" "1"
+check_value "DownloadRetries" "3"
+check_value "DownloadRetrySleepSeconds" "10"
+
+if [[ "$needs_install" -eq 1 ]]; then
+	exit 0
+fi
+
+exit 1
+</string>
+	<key>installer_type</key>
+	<string>nopkg</string>
+	<key>name</key>
+	<string>MunkiNotificationPreferences</string>
+	<key>postinstall_script</key>
+	<string>#!/bin/zsh
+
+PREFS="/Library/Preferences/ManagedInstalls"
+
+/usr/bin/defaults write "$PREFS" SuppressUserNotification -bool false
+/usr/bin/defaults write "$PREFS" DaysBetweenNotifications -int 1
+/usr/bin/defaults write "$PREFS" UseNotificationCenterDays -int 3
+/usr/bin/defaults write "$PREFS" AggressiveUpdateNotificationDays -int 7
+/usr/bin/defaults write "$PREFS" MSCOfferToQuitBlockingApps -bool true
+/usr/bin/defaults write "$PREFS" MSCOfferToForceQuitBlockingApps -bool true
+/usr/bin/defaults write "$PREFS" MSCOfferToUpdateOthers -bool true
+/usr/bin/defaults write "$PREFS" DownloadRetries -int 3
+/usr/bin/defaults write "$PREFS" DownloadRetrySleepSeconds -int 10
+/bin/chmod 644 /Library/Preferences/ManagedInstalls.plist
+
+exit 0
+</string>
+	<key>unattended_install</key>
+	<true/>
+	<key>version</key>
+	<string>2.0</string>
+</dict>
+</plist>

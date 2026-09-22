@@ -1,0 +1,19 @@
+#!/bin/bash
+
+IMAGE_PATH="/Users/Shared/Wallpapers/LogoWallpaper.jpg"
+CURRENT_USER=$(scutil <<< "show State:/Users/ConsoleUser" | awk '/Name :/ { print $3 }')
+
+if [ -n "$CURRENT_USER" ] && [ "$CURRENT_USER" != "loginwindow" ]; then
+    USER_ID=$(id -u "$CURRENT_USER")
+    
+    # Set the new wallpaper image
+    launchctl asuser "$USER_ID" osascript -e "tell application \"System Events\" to set picture of every desktop to \"$IMAGE_PATH\""
+    
+    # Wipe the desktop cache database
+    launchctl asuser "$USER_ID" rm -f /Users/$CURRENT_USER/Library/Application\ Support/Dock/desktoppicture.db
+    
+    # Force the desktop interface to reload
+    killall Dock
+fi
+
+exit 0

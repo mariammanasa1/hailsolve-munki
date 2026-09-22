@@ -1,0 +1,16 @@
+# Installer binaries live on the Munki server only
+pkgs/
+**/*.pkg
+**/*.dmg
+
+# Local / ephemeral
+.DS_Store
+.Trash/
+.cursor/
+**/logs/
+*.log
+*.bak
+
+# Nested / stale copies
+munki_repo/
+manifests_old_*/

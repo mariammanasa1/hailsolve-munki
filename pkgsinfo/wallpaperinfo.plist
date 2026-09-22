@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+		<string>production</string>
+	</array>
+	<key>description</key>
+	<string>Deploys and applies the HailSolve corporate wallpaper.</string>
+	<key>display_name</key>
+	<string>Corporate Wallpaper Update</string>
+	<key>installcheck_script</key>
+	<string>#!/bin/bash
+TARGET_WALLPAPER="/Users/Shared/Wallpapers/LogoWallpaper1.jpg"
+CURRENT_USER=$(/usr/bin/stat -f%Su /dev/console)
+
+if [ ! -f "$TARGET_WALLPAPER" ]; then
+    echo "Target wallpaper file is missing. Triggering installation."
+    exit 0
+fi
+
+if [ ! -x "/Library/Application Support/HailSolve/set-corporate-wallpaper.sh" ] || [ ! -f "/Library/LaunchAgents/com.hailsolve.wallpaper.plist" ]; then
+    echo "Wallpaper login agent is missing. Triggering installation."
+    exit 0
+fi
+
+if [ "$CURRENT_USER" = "loginwindow" ] || [ -z "$CURRENT_USER" ]; then
+    echo "No console user is logged in. Wallpaper file is present."
+    exit 1
+fi
+
+USER_ID=$(/usr/bin/id -u "$CURRENT_USER" 2&gt;/dev/null)
+CURRENT_WALLPAPER=$(/bin/launchctl asuser "$USER_ID" /usr/bin/sudo -u "$CURRENT_USER" /usr/bin/osascript -e 'try' -e 'tell application "System Events" to get picture of current desktop' -e 'on error' -e 'return "none"' -e 'end try' 2&gt;/dev/null)
+
+if [ "$CURRENT_WALLPAPER" = "$TARGET_WALLPAPER" ]; then
+    echo "Wallpaper is already set correctly."
+    exit 1
+fi
+
+echo "Wallpaper is not set for $CURRENT_USER. Triggering enforcement."
+exit 0
+</string>
+	<key>installer_item_hash</key>
+	<string>2749ddc6fa35bcf9922c38665a60059219f2e4915d3d0acaa2eeb51b92491e75</string>
+	<key>installer_item_location</key>
+	<string>CorporateWallpaper-2.3.pkg</string>
+	<key>installer_item_size</key>
+	<integer>929</integer>
+	<key>minimum_os_version</key>
+	<string>10.13</string>
+	<key>name</key>
+	<string>Corporate Wallpaper Update</string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>packageid</key>
+			<string>com.hailsolve.wallpapers</string>
+			<key>version</key>
+			<string>2.3</string>
+		</dict>
+	</array>
+	<key>unattended_install</key>
+	<true/>
+	<key>version</key>
+	<string>2.3</string>
+</dict>
+</plist>

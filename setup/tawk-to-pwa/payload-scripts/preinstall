@@ -1,0 +1,5 @@
+#!/bin/zsh
+
+/bin/rm -rf /Applications/Tawk.to.app
+
+exit 0

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>autoremove</key>
+	<false/>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+		<string>production</string>
+	</array>
+	<key>category</key>
+	<string>Business</string>
+	<key>description</key>
+	<string>Native universal WebKit desktop app for Microsoft Windows App web access.</string>
+	<key>developer</key>
+	<string>Microsoft</string>
+	<key>display_name</key>
+	<string>Windows App</string>
+	<key>installed_size</key>
+	<integer>650</integer>
+	<key>installer_item_hash</key>
+	<string>316f679a1df87ca91b8a6bba9c69f7c364a9980801dd122efed384192401a303</string>
+	<key>installer_item_location</key>
+	<string>apps/hailsolve/Windows-App-PWA-1.0.pkg</string>
+	<key>installer_item_size</key>
+	<integer>74</integer>
+	<key>installs</key>
+	<array>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>com.hailsolve.windows-app-pwa</string>
+			<key>CFBundleName</key>
+			<string>Windows App</string>
+			<key>CFBundleShortVersionString</key>
+			<string>1.0</string>
+			<key>CFBundleVersion</key>
+			<string>1</string>
+			<key>path</key>
+			<string>/Applications/Windows App.app</string>
+			<key>type</key>
+			<string>application</string>
+			<key>version_comparison_key</key>
+			<string>CFBundleShortVersionString</string>
+		</dict>
+	</array>
+	<key>minimum_os_version</key>
+	<string>12.0</string>
+	<key>name</key>
+	<string>Windows-App-PWA</string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>packageid</key>
+			<string>com.hailsolve.windows-app-pwa</string>
+			<key>version</key>
+			<string>1.0</string>
+		</dict>
+	</array>
+	<key>unattended_install</key>
+	<true/>
+	<key>unattended_uninstall</key>
+	<true/>
+	<key>uninstall_method</key>
+	<string>uninstall_script</string>
+	<key>uninstall_script</key>
+	<string>#!/bin/zsh
+
+/bin/rm -rf "/Applications/Windows App.app"
+/usr/sbin/pkgutil --forget com.hailsolve.windows-app-pwa
+
+exit 0</string>
+	<key>uninstallable</key>
+	<true/>
+	<key>version</key>
+	<string>1.0</string>
+</dict>
+</plist>

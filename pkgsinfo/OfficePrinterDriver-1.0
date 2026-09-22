@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+		<string>production</string>
+	</array>
+	<key>description</key>
+	<string>Official Canon PostScript Driver Installer and automatic First Floor network mapping configuration.</string>
+	<key>display_name</key>
+	<string>Office Printer Driver</string>
+	<key>installer_item_location</key>
+	<string>Canon_PS_Installer.pkg</string>
+	<key>installs</key>
+	<array>
+		<dict>
+			<key>path</key>
+			<string>/Library/Printers/PPDs/Contents/Resources/CNMCIRAC5535IIIS2.ppd.gz</string>
+			<key>type</key>
+			<string>file</string>
+		</dict>
+		<dict>
+			<key>path</key>
+			<string>/Library/Printers/PPDs/Contents/Resources/CNMCIRAC3835S2.ppd.gz</string>
+			<key>type</key>
+			<string>file</string>
+		</dict>
+	</array>
+	<key>minimum_os_version</key>
+	<string>10.13.0</string>
+	<key>name</key>
+	<string>OfficePrinterDriver</string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>packageid</key>
+			<string>jp.co.canon.CUPSPS_M.core.pkg</string>
+			<key>version</key>
+			<string>4.17.22</string>
+		</dict>
+		<dict>
+			<key>packageid</key>
+			<string>jp.co.canon.CUPSPS_M.device.pkg</string>
+			<key>version</key>
+			<string>4.17.22</string>
+		</dict>
+	</array>
+	<key>version</key>
+	<string>1.0</string>
+</dict>
+</plist>

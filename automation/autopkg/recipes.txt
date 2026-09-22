@@ -1,0 +1,4 @@
+overrides/Slack.hailsolve.munki.recipe
+overrides/Chrome.hailsolve.munki.recipe
+overrides/Zoom.hailsolve.munki.recipe
+overrides/GoogleEarthPro.hailsolve.munki.recipe

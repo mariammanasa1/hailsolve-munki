@@ -1,0 +1,16 @@
+#!/bin/bash
+
+PLIST_PATH="/Library/LaunchAgents/com.hailsolve.wallpaper.plist"
+CONSOLE_USER=$(/usr/bin/stat -f%Su /dev/console)
+
+if [ "$CONSOLE_USER" = "loginwindow" ] || [ -z "$CONSOLE_USER" ]; then
+  exit 0
+fi
+
+USER_ID=$(/usr/bin/id -u "$CONSOLE_USER" 2>/dev/null) || exit 0
+
+# Load the agent now for an already signed-in user. At later logins launchd
+# loads it automatically from /Library/LaunchAgents.
+/bin/launchctl bootout "gui/$USER_ID" "$PLIST_PATH" 2>/dev/null || true
+/bin/launchctl bootstrap "gui/$USER_ID" "$PLIST_PATH"
+exit $?

@@ -1,0 +1,12 @@
+#!/bin/zsh
+
+app_path="/Applications/Tawk.to.app"
+
+if [[ -d "$app_path" ]]; then
+  /usr/bin/touch "$app_path"
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+    -f "$app_path" >/dev/null 2>&1 || true
+  /usr/bin/killall sharedfilelistd iconservicesagent 2>/dev/null || true
+fi
+
+exit 0

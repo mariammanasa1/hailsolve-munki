@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>production</string>
+		<string>testing</string>
+	</array>
+	<key>category</key>
+	<string>Configuration</string>
+	<key>description</key>
+	<string>The active Munki item is maintained in pkgsinfo/HailSolve-disable-autoupdate-1.0.pkginfo. It disables Slack, Zoom, and Chrome in-app update notifications while allowing Visual Studio Code to update itself.</string>
+	<key>display_name</key>
+	<string>HailSolve App Update Notification Policy</string>
+	<key>installer_type</key>
+	<string>nopkg</string>
+	<key>name</key>
+	<string>HailSolve-disable-autoupdate</string>
+	<key>version</key>
+	<string>3.0</string>
+</dict>
+</plist>

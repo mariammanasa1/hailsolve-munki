@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>testing</string>
+		<string>production</string>
+	</array>
+	<key>description</key>
+	<string>Adds 1st, 2nd, and 3rd floor office printers.</string>
+	<key>display_name</key>
+	<string>Office Printers (All Floors)</string>
+	<key>installer_type</key>
+	<string>nopkg</string>
+	<key>name</key>
+	<string>OfficePrinters-AllFloors</string>
+	<key>requires</key>
+	<array>
+		<string>OfficePrinterDriver</string>
+	</array>
+	<key>installcheck_script</key>
+		<string>#!/bin/bash
+FIRST_URI="dnssd://Canon%20iR-ADV%20C5535%2F5540._ipp._tcp.local./?uuid=60bc08c3-d3fa-3de4-789a-fcc9edf87c07"
+SECOND_URI="lpd://10.10.8.22/queue"
+THIRD_URI="ipp://10.10.8.23/ipp/print"
+
+printer_uri_exists() {
+  expected_uri="$1"
+  /usr/bin/lpstat -v 2&gt;/dev/null | /usr/bin/grep -Fq ": $expected_uri"
+}
+
+needs_install=0
+printer_uri_exists "$FIRST_URI" || needs_install=1
+printer_uri_exists "$SECOND_URI" || needs_install=1
+printer_uri_exists "$THIRD_URI" || needs_install=1
+
+# Munki installcheck exits 0 when work is needed, 1 when already installed.
+if [ "$needs_install" -eq 0 ]; then
+  exit 1
+fi
+exit 0
+</string>
+	<key>postinstall_script</key>
+		<string>#!/bin/bash
+LOG_FILE="/var/log/hailsolve-printers.log"
+exec &gt;&gt; "$LOG_FILE" 2&gt;&amp;1
+
+echo "$(/bin/date): Starting office printer configuration"
+
+PPD_1ST="/Library/Printers/PPDs/Contents/Resources/CNMCIRAC5535IIIS2.ppd.gz"
+PPD_2ND="/Library/Printers/PPDs/Contents/Resources/CNMCIRAC3835S2.ppd.gz"
+
+FIRST_NAME="First_Floor_Office_Printer"
+FIRST_URI="dnssd://Canon%20iR-ADV%20C5535%2F5540._ipp._tcp.local./?uuid=60bc08c3-d3fa-3de4-789a-fcc9edf87c07"
+FIRST_DISPLAY="First Floor Printer"
+
+SECOND_NAME="Second_Floor_Office_Printer"
+SECOND_URI="lpd://10.10.8.22/queue"
+SECOND_DISPLAY="Second Floor Printer"
+
+THIRD_NAME="Third_Floor_Office_Printer"
+THIRD_URI="ipp://10.10.8.23/ipp/print"
+THIRD_DISPLAY="Third Floor HP Printer"
+
+printer_uri_exists() {
+  expected_uri="$1"
+  /usr/bin/lpstat -v 2&gt;/dev/null | /usr/bin/grep -Fq ": $expected_uri"
+}
+
+add_canon_printer_if_missing() {
+  printer_name="$1"
+  printer_uri="$2"
+  printer_display="$3"
+  printer_ppd="$4"
+
+  if printer_uri_exists "$printer_uri"; then
+    echo "Printer already exists for $printer_uri; skipping $printer_display."
+    return 0
+  fi
+
+  if [ ! -f "$printer_ppd" ]; then
+    echo "Missing required PPD: $printer_ppd"
+    return 1
+  fi
+
+  /usr/sbin/lpadmin -p "$printer_name" -E     -v "$printer_uri"     -D "$printer_display"     -i "$printer_ppd"     -o printer-is-shared=false
+}
+
+add_everywhere_printer_if_missing() {
+  printer_name="$1"
+  printer_uri="$2"
+  printer_display="$3"
+
+  if printer_uri_exists "$printer_uri"; then
+    echo "Printer already exists for $printer_uri; skipping $printer_display."
+    return 0
+  fi
+
+  /usr/sbin/lpadmin -p "$printer_name" -E     -v "$printer_uri"     -D "$printer_display"     -m "everywhere"     -o printer-is-shared=false
+}
+
+result=0
+add_canon_printer_if_missing "$FIRST_NAME" "$FIRST_URI" "$FIRST_DISPLAY" "$PPD_1ST" || result=1
+add_canon_printer_if_missing "$SECOND_NAME" "$SECOND_URI" "$SECOND_DISPLAY" "$PPD_2ND" || result=1
+add_everywhere_printer_if_missing "$THIRD_NAME" "$THIRD_URI" "$THIRD_DISPLAY" || result=1
+
+echo "$(/bin/date): Office printer configuration finished with status $result"
+exit "$result"
+</string>
+	<key>version</key>
+	<string>1.0</string>
+</dict>
+</plist>

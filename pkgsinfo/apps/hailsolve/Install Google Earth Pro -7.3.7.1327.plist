@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>_metadata</key>
+	<dict>
+		<key>created_by</key>
+		<string>sales</string>
+		<key>creation_date</key>
+		<date>2026-08-21T15:07:56Z</date>
+		<key>munki_version</key>
+		<string>7.1.2.5700</string>
+		<key>os_version</key>
+		<string>15.7.7</string>
+	</dict>
+	<key>autoremove</key>
+	<false/>
+	<key>catalogs</key>
+	<array>
+		<string>production</string>
+	</array>
+	<key>description</key>
+	<string>Google Earth Pro desktop application.</string>
+	<key>developer</key>
+	<string>Google</string>
+	<key>display_name</key>
+	<string>Google Earth Pro</string>
+	<key>installed_size</key>
+	<integer>201625</integer>
+	<key>installer_item_hash</key>
+	<string>20df0f4927f312f8d47e60294b9a77fd60e44be61476a581fb9195c029ba0893</string>
+	<key>installer_item_location</key>
+	<string>apps/hailsolve/Install Google Earth Pro -7.3.7.1327.dmg</string>
+	<key>installer_item_size</key>
+	<integer>82189</integer>
+	<key>installs</key>
+	<array>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>com.Google.GoogleEarthPro</string>
+			<key>CFBundleName</key>
+			<string>Google Earth Pro</string>
+			<key>CFBundleShortVersionString</key>
+			<string>7.3</string>
+			<key>CFBundleVersion</key>
+			<string>7.3.7.1327</string>
+			<key>minosversion</key>
+			<string>10.6.0</string>
+			<key>path</key>
+			<string>/Applications/Google Earth Pro.app</string>
+			<key>type</key>
+			<string>application</string>
+			<key>version_comparison_key</key>
+			<string>CFBundleVersion</string>
+		</dict>
+	</array>
+	<key>minimum_os_version</key>
+	<string>10.6.0</string>
+	<key>name</key>
+	<string>Install Google Earth Pro </string>
+	<key>receipts</key>
+	<array>
+		<dict>
+			<key>installed_size</key>
+			<integer>23314</integer>
+			<key>packageid</key>
+			<string>com.google.Keystone</string>
+			<key>version</key>
+			<string>0</string>
+		</dict>
+		<dict>
+			<key>installed_size</key>
+			<integer>178311</integer>
+			<key>packageid</key>
+			<string>com.Google.GoogleEarthPro</string>
+			<key>version</key>
+			<string>7.3.0</string>
+		</dict>
+	</array>
+	<key>unattended_install</key>
+	<false/>
+	<key>unattended_uninstall</key>
+	<false/>
+	<key>uninstall_method</key>
+	<string>removepackages</string>
+	<key>uninstallable</key>
+	<true/>
+	<key>version</key>
+	<string>7.3.7.1327</string>
+</dict>
+</plist>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDescription</key>
+	<string>Disables Zoom update checks, controls, banners, prompts, and success notifications so updates can be delivered by Managed Software Center.</string>
+	<key>PayloadDisplayName</key>
+	<string>Zoom - Disable Update Notifications</string>
+	<key>PayloadIdentifier</key>
+	<string>com.hailsolve.zoom.disableautoupdate</string>
+	<key>PayloadOrganization</key>
+	<string>HailSolve</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>7B3A9E21-8CFA-4B2F-A2B9-9E8C2F6C8F1B</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadDisplayName</key>
+			<string>Zoom Managed Preferences</string>
+			<key>PayloadIdentifier</key>
+			<string>com.hailsolve.zoom.disableautoupdate.settings</string>
+			<key>PayloadType</key>
+			<string>com.apple.ManagedClient.preferences</string>
+			<key>PayloadUUID</key>
+			<string>3F9E1A2C-5B2A-4A77-A9B5-0A6B3D9D2F3C</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadContent</key>
+			<dict>
+				<key>us.zoom.config</key>
+				<dict>
+					<key>Forced</key>
+					<array>
+						<dict>
+							<key>mcx_preference_settings</key>
+							<dict>
+								<key>AU2_EnableAutoUpdate</key>
+								<false/>
+								<key>AU2_EnableShowZoomUpdates</key>
+								<false/>
+								<key>AU2_EnableUpdateAvailableBanner</key>
+								<false/>
+								<key>AU2_EnablePromptUpdateForAU2</key>
+								<false/>
+								<key>AU2_EnableUpdateSuccessNotification</key>
+								<false/>
+								<key>AU2_EnableManualUpdate</key>
+								<false/>
+								<key>AU2_DisableGlobalUpdateButton</key>
+								<true/>
+								<key>DisableDiscoverWhatsNew</key>
+								<true/>
+							</dict>
+						</dict>
+					</array>
+				</dict>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,3220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Adds 1st, 2nd, and 3rd floor office printers.</string>
+		<key>display_name</key>
+		<string>Office Printers (All Floors)</string>
+		<key>installcheck_script</key>
+		<string>#!/bin/bash
+FIRST_URI="dnssd://Canon%20iR-ADV%20C5535%2F5540._ipp._tcp.local./?uuid=60bc08c3-d3fa-3de4-789a-fcc9edf87c07"
+SECOND_URI="lpd://10.10.8.22/queue"
+THIRD_URI="ipp://10.10.8.23/ipp/print"
+
+printer_uri_exists() {
+  expected_uri="$1"
+  /usr/bin/lpstat -v 2&gt;/dev/null | /usr/bin/grep -Fq ": $expected_uri"
+}
+
+needs_install=0
+printer_uri_exists "$FIRST_URI" || needs_install=1
+printer_uri_exists "$SECOND_URI" || needs_install=1
+printer_uri_exists "$THIRD_URI" || needs_install=1
+
+# Munki installcheck exits 0 when work is needed, 1 when already installed.
+if [ "$needs_install" -eq 0 ]; then
+  exit 1
+fi
+exit 0
+</string>
+		<key>installer_type</key>
+		<string>nopkg</string>
+		<key>name</key>
+		<string>OfficePrinters-AllFloors</string>
+		<key>postinstall_script</key>
+		<string>#!/bin/bash
+LOG_FILE="/var/log/hailsolve-printers.log"
+exec &gt;&gt; "$LOG_FILE" 2&gt;&amp;1
+
+echo "$(/bin/date): Starting office printer configuration"
+
+PPD_1ST="/Library/Printers/PPDs/Contents/Resources/CNMCIRAC5535IIIS2.ppd.gz"
+PPD_2ND="/Library/Printers/PPDs/Contents/Resources/CNMCIRAC3835S2.ppd.gz"
+
+FIRST_NAME="First_Floor_Office_Printer"
+FIRST_URI="dnssd://Canon%20iR-ADV%20C5535%2F5540._ipp._tcp.local./?uuid=60bc08c3-d3fa-3de4-789a-fcc9edf87c07"
+FIRST_DISPLAY="First Floor Printer"
+
+SECOND_NAME="Second_Floor_Office_Printer"
+SECOND_URI="lpd://10.10.8.22/queue"
+SECOND_DISPLAY="Second Floor Printer"
+
+THIRD_NAME="Third_Floor_Office_Printer"
+THIRD_URI="ipp://10.10.8.23/ipp/print"
+THIRD_DISPLAY="Third Floor HP Printer"
+
+printer_uri_exists() {
+  expected_uri="$1"
+  /usr/bin/lpstat -v 2&gt;/dev/null | /usr/bin/grep -Fq ": $expected_uri"
+}
+
+add_canon_printer_if_missing() {
+  printer_name="$1"
+  printer_uri="$2"
+  printer_display="$3"
+  printer_ppd="$4"
+
+  if printer_uri_exists "$printer_uri"; then
+    echo "Printer already exists for $printer_uri; skipping $printer_display."
+    return 0
+  fi
+
+  if [ ! -f "$printer_ppd" ]; then
+    echo "Missing required PPD: $printer_ppd"
+    return 1
+  fi
+
+  /usr/sbin/lpadmin -p "$printer_name" -E     -v "$printer_uri"     -D "$printer_display"     -i "$printer_ppd"     -o printer-is-shared=false
+}
+
+add_everywhere_printer_if_missing() {
+  printer_name="$1"
+  printer_uri="$2"
+  printer_display="$3"
+
+  if printer_uri_exists "$printer_uri"; then
+    echo "Printer already exists for $printer_uri; skipping $printer_display."
+    return 0
+  fi
+
+  /usr/sbin/lpadmin -p "$printer_name" -E     -v "$printer_uri"     -D "$printer_display"     -m "everywhere"     -o printer-is-shared=false
+}
+
+result=0
+add_canon_printer_if_missing "$FIRST_NAME" "$FIRST_URI" "$FIRST_DISPLAY" "$PPD_1ST" || result=1
+add_canon_printer_if_missing "$SECOND_NAME" "$SECOND_URI" "$SECOND_DISPLAY" "$PPD_2ND" || result=1
+add_everywhere_printer_if_missing "$THIRD_NAME" "$THIRD_URI" "$THIRD_DISPLAY" || result=1
+
+echo "$(/bin/date): Office printer configuration finished with status $result"
+exit "$result"
+</string>
+		<key>requires</key>
+		<array>
+			<string>OfficePrinterDriver</string>
+		</array>
+		<key>version</key>
+		<string>1.0</string>
+	</dict>
+	<dict>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+			<string>testing</string>
+		</array>
+		<key>category</key>
+		<string>Configuration</string>
+		<key>description</key>
+		<string>Disables in-app update checks, controls, and notifications for Slack, Zoom, and Chrome. Visual Studio Code is excluded and may check for and install its own updates.</string>
+		<key>display_name</key>
+		<string>HailSolve App Update Notification Policy</string>
+		<key>installcheck_script</key>
+		<string>#!/bin/zsh
+
+PLIST_BUDDY="/usr/libexec/PlistBuddy"
+MANAGED_PREFS="/Library/Managed Preferences"
+
+expect_value() {
+	local plist="$1"
+	local key_path="$2"
+	local expected="$3"
+	local actual
+
+	[[ -f "$plist" ]] || return 1
+	/usr/bin/plutil -lint "$plist" &gt;/dev/null 2&gt;&amp;1 || return 1
+	actual=$("$PLIST_BUDDY" -c "Print :$key_path" "$plist" 2&gt;/dev/null) || return 1
+	[[ "$actual" == "$expected" ]]
+}
+
+slack_plist="$MANAGED_PREFS/com.tinyspeck.slackmacgap.plist"
+zoom_plist="$MANAGED_PREFS/us.zoom.config.plist"
+chrome_plist="$MANAGED_PREFS/com.google.Keystone.plist"
+vscode_plist="$MANAGED_PREFS/com.microsoft.VSCode.plist"
+
+expect_value "$slack_plist" "AutoUpdate" false || exit 0
+
+expect_value "$zoom_plist" "AU2_EnableAutoUpdate" false || exit 0
+expect_value "$zoom_plist" "AU2_EnableShowZoomUpdates" false || exit 0
+expect_value "$zoom_plist" "AU2_EnableUpdateAvailableBanner" false || exit 0
+expect_value "$zoom_plist" "AU2_EnablePromptUpdateForAU2" false || exit 0
+expect_value "$zoom_plist" "AU2_EnableUpdateSuccessNotification" false || exit 0
+expect_value "$zoom_plist" "AU2_EnableManualUpdate" false || exit 0
+expect_value "$zoom_plist" "AU2_DisableGlobalUpdateButton" true || exit 0
+expect_value "$zoom_plist" "DisableDiscoverWhatsNew" true || exit 0
+
+expect_value "$chrome_plist" "updatePolicies:global:UpdateDefault" 3 || exit 0
+
+# VS Code is intentionally excluded from the disable policy. Re-run the
+# policy if the legacy managed UpdateMode key is still present so it is removed.
+if [[ -f "$vscode_plist" ]] &amp;&amp; \
+   "$PLIST_BUDDY" -c "Print :UpdateMode" "$vscode_plist" &gt;/dev/null 2&gt;&amp;1; then
+	exit 0
+fi
+
+# Munki installcheck convention: 0 means install is needed; 1 means installed.
+exit 1
+</string>
+		<key>installer_type</key>
+		<string>nopkg</string>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>HailSolve-disable-autoupdate</string>
+		<key>postinstall_script</key>
+		<string>#!/bin/zsh
+
+set -eu
+
+PLIST_BUDDY="/usr/libexec/PlistBuddy"
+MANAGED_PREFS="/Library/Managed Preferences"
+
+ensure_plist() {
+	local plist="$1"
+
+	/bin/mkdir -p "${plist:h}"
+	if [[ ! -e "$plist" ]]; then
+		/usr/bin/plutil -create xml1 "$plist"
+	elif ! /usr/bin/plutil -lint "$plist" &gt;/dev/null 2&gt;&amp;1; then
+		echo "Refusing to overwrite invalid plist: $plist" &gt;&amp;2
+		exit 1
+	fi
+}
+
+ensure_dict() {
+	local plist="$1"
+	local key_path="$2"
+
+	if ! "$PLIST_BUDDY" -c "Print :$key_path" "$plist" &gt;/dev/null 2&gt;&amp;1; then
+		"$PLIST_BUDDY" -c "Add :$key_path dict" "$plist"
+	fi
+}
+
+set_value() {
+	local plist="$1"
+	local key_path="$2"
+	local value_type="$3"
+	local value="$4"
+
+	if ! "$PLIST_BUDDY" -c "Set :$key_path $value" "$plist" &gt;/dev/null 2&gt;&amp;1; then
+		"$PLIST_BUDDY" -c "Add :$key_path $value_type $value" "$plist"
+	fi
+}
+
+slack_plist="$MANAGED_PREFS/com.tinyspeck.slackmacgap.plist"
+ensure_plist "$slack_plist"
+set_value "$slack_plist" "AutoUpdate" bool false
+
+zoom_plist="$MANAGED_PREFS/us.zoom.config.plist"
+ensure_plist "$zoom_plist"
+set_value "$zoom_plist" "AU2_EnableAutoUpdate" bool false
+set_value "$zoom_plist" "AU2_EnableShowZoomUpdates" bool false
+set_value "$zoom_plist" "AU2_EnableUpdateAvailableBanner" bool false
+set_value "$zoom_plist" "AU2_EnablePromptUpdateForAU2" bool false
+set_value "$zoom_plist" "AU2_EnableUpdateSuccessNotification" bool false
+set_value "$zoom_plist" "AU2_EnableManualUpdate" bool false
+set_value "$zoom_plist" "AU2_DisableGlobalUpdateButton" bool true
+set_value "$zoom_plist" "DisableDiscoverWhatsNew" bool true
+
+chrome_plist="$MANAGED_PREFS/com.google.Keystone.plist"
+ensure_plist "$chrome_plist"
+ensure_dict "$chrome_plist" "updatePolicies"
+ensure_dict "$chrome_plist" "updatePolicies:global"
+set_value "$chrome_plist" "updatePolicies:global:UpdateDefault" integer 3
+
+vscode_plist="$MANAGED_PREFS/com.microsoft.VSCode.plist"
+if [[ -f "$vscode_plist" ]]; then
+	"$PLIST_BUDDY" -c "Delete :UpdateMode" "$vscode_plist" &gt;/dev/null 2&gt;&amp;1 || true
+	/usr/sbin/chown root:wheel "$vscode_plist"
+	/bin/chmod 644 "$vscode_plist"
+	/usr/bin/plutil -lint "$vscode_plist" &gt;/dev/null
+fi
+
+for plist in "$slack_plist" "$zoom_plist" "$chrome_plist"; do
+	/usr/sbin/chown root:wheel "$plist"
+	/bin/chmod 644 "$plist"
+	/usr/bin/plutil -lint "$plist" &gt;/dev/null
+done
+
+# Flush preference caches. Running applications may still require a restart.
+/usr/bin/killall cfprefsd &gt;/dev/null 2&gt;&amp;1 || true
+
+echo "Installed HailSolve app update-notification policies; VS Code update checks are allowed."
+exit 0
+</string>
+		<key>unattended_install</key>
+		<true/>
+		<key>version</key>
+		<string>3.0</string>
+	</dict>
+	<dict>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Official Canon PostScript Driver Installer and automatic First Floor network mapping configuration.</string>
+		<key>display_name</key>
+		<string>Office Printer Driver</string>
+		<key>installer_item_location</key>
+		<string>Canon_PS_Installer.pkg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>path</key>
+				<string>/Library/Printers/PPDs/Contents/Resources/CNMCIRAC5535IIIS2.ppd.gz</string>
+				<key>type</key>
+				<string>file</string>
+			</dict>
+			<dict>
+				<key>path</key>
+				<string>/Library/Printers/PPDs/Contents/Resources/CNMCIRAC3835S2.ppd.gz</string>
+				<key>type</key>
+				<string>file</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>10.13.0</string>
+		<key>name</key>
+		<string>OfficePrinterDriver</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>packageid</key>
+				<string>jp.co.canon.CUPSPS_M.core.pkg</string>
+				<key>version</key>
+				<string>4.17.22</string>
+			</dict>
+			<dict>
+				<key>packageid</key>
+				<string>jp.co.canon.CUPSPS_M.device.pkg</string>
+				<key>version</key>
+				<string>4.17.22</string>
+			</dict>
+		</array>
+		<key>version</key>
+		<string>1.0</string>
+	</dict>
+	<dict>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Deploys and applies the HailSolve corporate wallpaper.</string>
+		<key>display_name</key>
+		<string>Corporate Wallpaper Update</string>
+		<key>installcheck_script</key>
+		<string>#!/bin/bash
+TARGET_WALLPAPER="/Users/Shared/Wallpapers/LogoWallpaper1.jpg"
+CURRENT_USER=$(/usr/bin/stat -f%Su /dev/console)
+
+if [ ! -f "$TARGET_WALLPAPER" ]; then
+    echo "Target wallpaper file is missing. Triggering installation."
+    exit 0
+fi
+
+if [ ! -x "/Library/Application Support/HailSolve/set-corporate-wallpaper.sh" ] || [ ! -f "/Library/LaunchAgents/com.hailsolve.wallpaper.plist" ]; then
+    echo "Wallpaper login agent is missing. Triggering installation."
+    exit 0
+fi
+
+if [ "$CURRENT_USER" = "loginwindow" ] || [ -z "$CURRENT_USER" ]; then
+    echo "No console user is logged in. Wallpaper file is present."
+    exit 1
+fi
+
+USER_ID=$(/usr/bin/id -u "$CURRENT_USER" 2&gt;/dev/null)
+CURRENT_WALLPAPER=$(/bin/launchctl asuser "$USER_ID" /usr/bin/sudo -u "$CURRENT_USER" /usr/bin/osascript -e 'try' -e 'tell application "System Events" to get picture of current desktop' -e 'on error' -e 'return "none"' -e 'end try' 2&gt;/dev/null)
+
+if [ "$CURRENT_WALLPAPER" = "$TARGET_WALLPAPER" ]; then
+    echo "Wallpaper is already set correctly."
+    exit 1
+fi
+
+echo "Wallpaper is not set for $CURRENT_USER. Triggering enforcement."
+exit 0
+</string>
+		<key>installer_item_hash</key>
+		<string>2749ddc6fa35bcf9922c38665a60059219f2e4915d3d0acaa2eeb51b92491e75</string>
+		<key>installer_item_location</key>
+		<string>CorporateWallpaper-2.3.pkg</string>
+		<key>installer_item_size</key>
+		<integer>929</integer>
+		<key>minimum_os_version</key>
+		<string>10.13</string>
+		<key>name</key>
+		<string>Corporate Wallpaper Update</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>packageid</key>
+				<string>com.hailsolve.wallpapers</string>
+				<key>version</key>
+				<string>2.3</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<true/>
+		<key>version</key>
+		<string>2.3</string>
+	</dict>
+	<dict>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+			<string>testing</string>
+		</array>
+		<key>category</key>
+		<string>Configuration</string>
+		<key>description</key>
+		<string>Enables Managed Software Center notifications, assisted application quit/relaunch, installation of non-blocked updates, and resilient download retries.</string>
+		<key>display_name</key>
+		<string>Munki Notification Preferences</string>
+		<key>installcheck_script</key>
+		<string>#!/bin/zsh
+
+PREFS="/Library/Preferences/ManagedInstalls"
+
+needs_install=0
+
+check_value() {
+	local key="$1"
+	local expected="$2"
+	local actual
+
+	actual=$(/usr/bin/defaults read "$PREFS" "$key" 2&gt;/dev/null || true)
+	if [[ "$actual" != "$expected" ]]; then
+		needs_install=1
+	fi
+}
+
+check_value "SuppressUserNotification" "0"
+check_value "DaysBetweenNotifications" "1"
+check_value "UseNotificationCenterDays" "3"
+check_value "AggressiveUpdateNotificationDays" "7"
+check_value "MSCOfferToQuitBlockingApps" "1"
+check_value "MSCOfferToForceQuitBlockingApps" "1"
+check_value "MSCOfferToUpdateOthers" "1"
+check_value "DownloadRetries" "3"
+check_value "DownloadRetrySleepSeconds" "10"
+
+if [[ "$needs_install" -eq 1 ]]; then
+	exit 0
+fi
+
+exit 1
+</string>
+		<key>installer_type</key>
+		<string>nopkg</string>
+		<key>name</key>
+		<string>MunkiNotificationPreferences</string>
+		<key>postinstall_script</key>
+		<string>#!/bin/zsh
+
+PREFS="/Library/Preferences/ManagedInstalls"
+
+/usr/bin/defaults write "$PREFS" SuppressUserNotification -bool false
+/usr/bin/defaults write "$PREFS" DaysBetweenNotifications -int 1
+/usr/bin/defaults write "$PREFS" UseNotificationCenterDays -int 3
+/usr/bin/defaults write "$PREFS" AggressiveUpdateNotificationDays -int 7
+/usr/bin/defaults write "$PREFS" MSCOfferToQuitBlockingApps -bool true
+/usr/bin/defaults write "$PREFS" MSCOfferToForceQuitBlockingApps -bool true
+/usr/bin/defaults write "$PREFS" MSCOfferToUpdateOthers -bool true
+/usr/bin/defaults write "$PREFS" DownloadRetries -int 3
+/usr/bin/defaults write "$PREFS" DownloadRetrySleepSeconds -int 10
+/bin/chmod 644 /Library/Preferences/ManagedInstalls.plist
+
+exit 0
+</string>
+		<key>unattended_install</key>
+		<true/>
+		<key>version</key>
+		<string>2.0</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>zoom.us</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Zoom video conferencing client.</string>
+		<key>developer</key>
+		<string>Zoom</string>
+		<key>display_name</key>
+		<string>Zoom</string>
+		<key>installed_size</key>
+		<integer>814320</integer>
+		<key>installer_item_hash</key>
+		<string>98b28adbe20c5ea17b05bd4091607813afb5d8fea9697a4895f1f06fb591c497</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Zoom-7.1.5.84650.pkg</string>
+		<key>installer_item_size</key>
+		<integer>354526</integer>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>us.zoom.xos</string>
+				<key>CFBundleName</key>
+				<string>zoom.us</string>
+				<key>CFBundleShortVersionString</key>
+				<string>7.1.5 (84650)</string>
+				<key>CFBundleVersion</key>
+				<string>7.1.5.84650</string>
+				<key>minosversion</key>
+				<string>10.15</string>
+				<key>path</key>
+				<string>/Applications/zoom.us.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleVersion</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>10.15</string>
+		<key>name</key>
+		<string>Zoom</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>814320</integer>
+				<key>packageid</key>
+				<string>us.zoom.pkg.videomeeting</string>
+				<key>version</key>
+				<string>7.1.5.84650</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.1.5.84650</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>6e9e9a02744c08b557fa05e92e83f83e8ef178c2315726802f1b1175d5063962</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.125.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266502</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.125</string>
+				<key>CFBundleVersion</key>
+				<string>7871.125</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.125</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Slack</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Communication</string>
+		<key>description</key>
+		<string>Slack is a platform for team communication.</string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>icon_name</key>
+		<string>Slack.png</string>
+		<key>installer_item_hash</key>
+		<string>6eba1e1b1eab0b5bd4c87b9c7bc0d537380bce710a808305cc411b4c97ad8df3</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.51.191.dmg</string>
+		<key>installer_item_size</key>
+		<integer>205871</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.51.191</string>
+				<key>CFBundleVersion</key>
+				<string>451000191</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.51.191</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>aac3484aaff98c496cc0dbeef0c48912e1309b7e5a4150e85fd7c037d7a32c5e</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-152.0.7977.76.dmg</string>
+		<key>installer_item_size</key>
+		<integer>270556</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>152.0.7977.76</string>
+				<key>CFBundleVersion</key>
+				<string>7977.76</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>152.0.7977.76</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>3ade19d522a598cfccba9db06c29d80ef4ea3260962816e3de8d69a6b661cebf</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.101.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266505</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.101</string>
+				<key>CFBundleVersion</key>
+				<string>7871.101</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.101</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Business</string>
+		<key>description</key>
+		<string>Native universal WebKit desktop app for Microsoft Windows App web access.</string>
+		<key>developer</key>
+		<string>Microsoft</string>
+		<key>display_name</key>
+		<string>Windows App</string>
+		<key>installed_size</key>
+		<integer>650</integer>
+		<key>installer_item_hash</key>
+		<string>316f679a1df87ca91b8a6bba9c69f7c364a9980801dd122efed384192401a303</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Windows-App-PWA-1.0.pkg</string>
+		<key>installer_item_size</key>
+		<integer>74</integer>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.hailsolve.windows-app-pwa</string>
+				<key>CFBundleName</key>
+				<string>Windows App</string>
+				<key>CFBundleShortVersionString</key>
+				<string>1.0</string>
+				<key>CFBundleVersion</key>
+				<string>1</string>
+				<key>path</key>
+				<string>/Applications/Windows App.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Windows-App-PWA</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>packageid</key>
+				<string>com.hailsolve.windows-app-pwa</string>
+				<key>version</key>
+				<string>1.0</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<true/>
+		<key>unattended_uninstall</key>
+		<true/>
+		<key>uninstall_method</key>
+		<string>uninstall_script</string>
+		<key>uninstall_script</key>
+		<string>#!/bin/zsh
+
+/bin/rm -rf "/Applications/Windows App.app"
+/usr/sbin/pkgutil --forget com.hailsolve.windows-app-pwa
+
+exit 0</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>1.0</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>a3e306b715757e3a1bf2d836b41958afd67acccb10738f74754fac13641ed491</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-151.0.7922.138.dmg</string>
+		<key>installer_item_size</key>
+		<integer>269554</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>151.0.7922.138</string>
+				<key>CFBundleVersion</key>
+				<string>7922.138</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>151.0.7922.138</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>0cd27eee0bceb50b115cfe277b35043afe125f957a4f2cdb0967c9c0a77ffd86</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.182.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266692</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.182</string>
+				<key>CFBundleVersion</key>
+				<string>7871.182</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.182</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Management</string>
+		<key>description</key>
+		<string>Munki 7.3 client tools and Managed Software Center.</string>
+		<key>developer</key>
+		<string>The Munki Project</string>
+		<key>display_name</key>
+		<string>Munki Tools</string>
+		<key>installed_size</key>
+		<integer>44609</integer>
+		<key>installer_item_hash</key>
+		<string>4ed826bd32811ef54524a10300f66c9af4c9fdd8c243ada146d468485e1bffcc</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/munkitools-7.3.0.5808.pkg</string>
+		<key>installer_item_size</key>
+		<integer>20888</integer>
+		<key>minimum_os_version</key>
+		<string>10.15</string>
+		<key>name</key>
+		<string>munkitools</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>21166</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.core</string>
+				<key>version</key>
+				<string>7.3.0.5808</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>11194</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.admin</string>
+				<key>version</key>
+				<string>7.3.0.5808</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>8926</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.app</string>
+				<key>version</key>
+				<string>7.3.0.5807</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>893</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.app_usage</string>
+				<key>version</key>
+				<string>7.3.0.5808</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>359</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.launchd</string>
+				<key>version</key>
+				<string>7.0.0.5320</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>970</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.pythonlibs</string>
+				<key>version</key>
+				<string>6.7.0.5293</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>1101</integer>
+				<key>packageid</key>
+				<string>com.googlecode.munki.libs</string>
+				<key>version</key>
+				<string>5.5</string>
+			</dict>
+		</array>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.3.0.5808</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Google Earth Pro desktop application.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Earth Pro</string>
+		<key>installed_size</key>
+		<integer>201625</integer>
+		<key>installer_item_hash</key>
+		<string>20df0f4927f312f8d47e60294b9a77fd60e44be61476a581fb9195c029ba0893</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Install Google Earth Pro -7.3.7.1327.dmg</string>
+		<key>installer_item_size</key>
+		<integer>82189</integer>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.Google.GoogleEarthPro</string>
+				<key>CFBundleName</key>
+				<string>Google Earth Pro</string>
+				<key>CFBundleShortVersionString</key>
+				<string>7.3</string>
+				<key>CFBundleVersion</key>
+				<string>7.3.7.1327</string>
+				<key>minosversion</key>
+				<string>10.6.0</string>
+				<key>path</key>
+				<string>/Applications/Google Earth Pro.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleVersion</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>10.6.0</string>
+		<key>name</key>
+		<string>Install Google Earth Pro </string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>23314</integer>
+				<key>packageid</key>
+				<string>com.google.Keystone</string>
+				<key>version</key>
+				<string>0</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>178311</integer>
+				<key>packageid</key>
+				<string>com.Google.GoogleEarthPro</string>
+				<key>version</key>
+				<string>7.3.0</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.3.7.1327</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Communication</string>
+		<key>description</key>
+		<string>Native universal WebKit desktop app for the tawk.to dashboard with branded app icon.</string>
+		<key>developer</key>
+		<string>tawk.to</string>
+		<key>display_name</key>
+		<string>Tawk.to</string>
+		<key>installed_size</key>
+		<integer>650</integer>
+		<key>installer_item_hash</key>
+		<string>b73b5d4c1103e7eedbe4b110939e7aa3ddf906a78dd9ddf04d1304f3b6e0783c</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Tawk.to-PWA-1.0.pkg</string>
+		<key>installer_item_size</key>
+		<integer>246</integer>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.hailsolve.tawk-to-pwa</string>
+				<key>CFBundleName</key>
+				<string>Tawk.to</string>
+				<key>CFBundleShortVersionString</key>
+				<string>3.4</string>
+				<key>CFBundleVersion</key>
+				<string>9</string>
+				<key>path</key>
+				<string>/Applications/Tawk.to.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Tawk.to-PWA</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>4</integer>
+				<key>packageid</key>
+				<string>com.hailsolve.tawk-to-pwa</string>
+				<key>version</key>
+				<string>3.4</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<true/>
+		<key>unattended_uninstall</key>
+		<true/>
+		<key>uninstall_method</key>
+		<string>uninstall_script</string>
+		<key>uninstall_script</key>
+		<string>#!/bin/zsh
+
+/bin/rm -rf /Applications/Tawk.to.app
+/usr/sbin/pkgutil --forget com.hailsolve.tawk-to-pwa
+
+exit 0</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>3.4</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>37104928751b54368ef25b5c0d7450a5b7e2f622731f45671d8b9b4278572345</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.187.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266701</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.187</string>
+				<key>CFBundleVersion</key>
+				<string>7871.187</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.187</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>zoom.us</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Zoom video conferencing client.</string>
+		<key>developer</key>
+		<string>Zoom</string>
+		<key>display_name</key>
+		<string>Zoom</string>
+		<key>installed_size</key>
+		<integer>815813</integer>
+		<key>installer_item_hash</key>
+		<string>941e3afe915188030821042d592e725e33a7f3fd09edc6e22c863d9c1736e359</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Zoom-7.1.0.83064.pkg</string>
+		<key>installer_item_size</key>
+		<integer>355187</integer>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>us.zoom.xos</string>
+				<key>CFBundleName</key>
+				<string>zoom.us</string>
+				<key>CFBundleShortVersionString</key>
+				<string>7.1.0 (83064)</string>
+				<key>CFBundleVersion</key>
+				<string>7.1.0.83064</string>
+				<key>minosversion</key>
+				<string>10.15</string>
+				<key>path</key>
+				<string>/Applications/zoom.us.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleVersion</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>10.15</string>
+		<key>name</key>
+		<string>Zoom</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>815813</integer>
+				<key>packageid</key>
+				<string>us.zoom.pkg.videomeeting</string>
+				<key>version</key>
+				<string>7.1.0.83064</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<true/>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.1.0.83064</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Slack</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string></string>
+		<key>description</key>
+		<string></string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>installer_item_hash</key>
+		<string>88d604ce3fdf99f4ec9e979e53f3b23db9f1eff032fd659ab04b155357c69969</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.50.140-macOS-4.50.140.dmg</string>
+		<key>installer_item_size</key>
+		<integer>202508</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.50.140</string>
+				<key>CFBundleVersion</key>
+				<string>450000140</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.50.140</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string></string>
+		<key>description</key>
+		<string></string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>installer_item_hash</key>
+		<string>58267d8e1c2b9dad7e9607c934e9cf81b43e09e33d0514b9556b3652ec8a4697</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.48.95-macOS-4.48.95.dmg</string>
+		<key>installer_item_size</key>
+		<integer>195107</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.48.95</string>
+				<key>CFBundleVersion</key>
+				<string>448000095</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.48.95</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>61e334ddffe59fc4503b9892f2b78f1b0f3d7db84d8429ba9c4195bbdc6bdc41</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-149.0.7827.197.dmg</string>
+		<key>installer_item_size</key>
+		<integer>259497</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>149.0.7827.197</string>
+				<key>CFBundleVersion</key>
+				<string>7827.197</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<true/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>149.0.7827.197</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>72eb73bc12a39190a3102100e90c2fb36b188bddcaa3eef860623659eef4d58a</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-151.0.7922.170.dmg</string>
+		<key>installer_item_size</key>
+		<integer>269363</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>151.0.7922.170</string>
+				<key>CFBundleVersion</key>
+				<string>7922.170</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>151.0.7922.170</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>1a12c2122d09750fd90f3f17c1951c8e0514900aaf9727ae381603a95c75eb94</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-151.0.7922.76.dmg</string>
+		<key>installer_item_size</key>
+		<integer>269293</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>151.0.7922.76</string>
+				<key>CFBundleVersion</key>
+				<string>7922.76</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>151.0.7922.76</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string></string>
+		<key>description</key>
+		<string></string>
+		<key>developer</key>
+		<string>Zoom</string>
+		<key>display_name</key>
+		<string>Zoom</string>
+		<key>installed_size</key>
+		<integer>466083</integer>
+		<key>installer_item_hash</key>
+		<string>65e4e0aea92962e9921a56effcef3f18a00b9ece1b35a1494770a057832cc1be</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/zoomusInstallerFull-7.0.5.81138.pkg</string>
+		<key>installer_item_size</key>
+		<integer>190907</integer>
+		<key>name</key>
+		<string>Zoom</string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>466083</integer>
+				<key>packageid</key>
+				<string>us.zoom.pkg.videomeeting</string>
+				<key>version</key>
+				<string>7.0.5.81138</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.0.5.81138</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>c837188fd1f87210dcafec1e172572a5eb75dd21cdcd8a852c7afb64b7eb254a</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-151.0.7922.72.dmg</string>
+		<key>installer_item_size</key>
+		<integer>269295</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>151.0.7922.72</string>
+				<key>CFBundleVersion</key>
+				<string>7922.72</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>151.0.7922.72</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Slack</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Communication</string>
+		<key>description</key>
+		<string>Slack is a platform for team communication.</string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>icon_name</key>
+		<string>Slack.png</string>
+		<key>installer_item_hash</key>
+		<string>fc3754bb5ba2a065b70e0a2b3e68681375da6b7d6738bbae3b2f7c107d47d465</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.51.185.dmg</string>
+		<key>installer_item_size</key>
+		<integer>205541</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.51.185</string>
+				<key>CFBundleVersion</key>
+				<string>451000185</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.51.185</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>3e68e79b161b7cbf5e1619c217ee2e09067c078f15113aedfac40c12486632da</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-151.0.7922.174.dmg</string>
+		<key>installer_item_size</key>
+		<integer>269493</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>151.0.7922.174</string>
+				<key>CFBundleVersion</key>
+				<string>7922.174</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>151.0.7922.174</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>55d303a7421c3b8cbaea2876e39d15336b3cc82e5b485947bcdf8bbed8c8e2e5</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.115.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266248</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.115</string>
+				<key>CFBundleVersion</key>
+				<string>7871.115</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.115</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>808a3de7957abf564dad00b0d41ad43bd0c51446fc0636239d14774185ebdff5</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-152.0.7977.65.dmg</string>
+		<key>installer_item_size</key>
+		<integer>270684</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>152.0.7977.65</string>
+				<key>CFBundleVersion</key>
+				<string>7977.65</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>152.0.7977.65</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Slack</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Communication</string>
+		<key>description</key>
+		<string>Slack is a platform for team communication.</string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>icon_name</key>
+		<string>Slack.png</string>
+		<key>installer_item_hash</key>
+		<string>82dc23d8b15109aba140ea7da5558ee55dab452ba35aea4be2da2881bb8e0e0f</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.50.143.dmg</string>
+		<key>installer_item_size</key>
+		<integer>202608</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.50.143</string>
+				<key>CFBundleVersion</key>
+				<string>450000143</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.50.143</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>9fe77bfc6f6e08bffba887da0730c7b513e6787ce7fc28bb681ba5e22ecee469</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-152.0.7977.83.dmg</string>
+		<key>installer_item_size</key>
+		<integer>270481</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>152.0.7977.83</string>
+				<key>CFBundleVersion</key>
+				<string>7977.83</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>152.0.7977.83</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>ecd0d69f17fc5ea1ec918f0bf37ae8629a7e84341e8c1658c31fb15aae8b187f</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-151.0.7922.109.dmg</string>
+		<key>installer_item_size</key>
+		<integer>269640</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>151.0.7922.109</string>
+				<key>CFBundleVersion</key>
+				<string>7922.109</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>151.0.7922.109</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string></string>
+		<key>developer</key>
+		<string>Google Chrome</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>installer_item_hash</key>
+		<string>55317a486f9fa27fb4090df14b8a97e4038515e3f7433e3b64f207b819097145</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/googlechrome-145.0.7632.110.dmg</string>
+		<key>installer_item_size</key>
+		<integer>237366</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>145.0.7632.110</string>
+				<key>CFBundleVersion</key>
+				<string>7632.110</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>145.0.7632.110</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Slack</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Communication</string>
+		<key>description</key>
+		<string>Slack is a platform for team communication.</string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>icon_name</key>
+		<string>Slack.png</string>
+		<key>installer_item_hash</key>
+		<string>09999016597817c566433eb9029a0ce9fe7548482aa5c62b288803945c9c1963</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.51.180.dmg</string>
+		<key>installer_item_size</key>
+		<integer>205434</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.51.180</string>
+				<key>CFBundleVersion</key>
+				<string>451000180</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.51.180</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>testing</string>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string></string>
+		<key>description</key>
+		<string></string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Earth Pro</string>
+		<key>installed_size</key>
+		<integer>211155</integer>
+		<key>installer_item_hash</key>
+		<string>d783774421469808b4ae8fbc0f058f8577c6e668d4322c81aba0adc9cf56250e</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/GoogleEarthProMac-Intel-7.3.0.dmg</string>
+		<key>installer_item_size</key>
+		<integer>84060</integer>
+		<key>name</key>
+		<string>Install Google Earth Pro </string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>23314</integer>
+				<key>packageid</key>
+				<string>com.google.Keystone</string>
+				<key>version</key>
+				<string>0</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>187841</integer>
+				<key>packageid</key>
+				<string>com.Google.GoogleEarthPro</string>
+				<key>version</key>
+				<string>7.3.0</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.3.0</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>6b6cf06fc357a647d26a32453780f020d9d36978ebe30d69ba8a233b538373e3</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-153.0.8010.37.dmg</string>
+		<key>installer_item_size</key>
+		<integer>274144</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>153.0.8010.37</string>
+				<key>CFBundleVersion</key>
+				<string>8010.37</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>153.0.8010.37</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>8ad495e3fd91a93796ec6804dec2bc18364d2f428937a7d5116fb64f2cbd3783</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.47.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266499</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.47</string>
+				<key>CFBundleVersion</key>
+				<string>7871.47</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.47</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Slack</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Communication</string>
+		<key>description</key>
+		<string>Slack is a platform for team communication.</string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>icon_name</key>
+		<string>Slack.png</string>
+		<key>installer_item_hash</key>
+		<string>c415b33c90ef9d375531bb18f84b7677e13d7142d8d5abdb2e52c991c3a5dc2e</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.52.155.dmg</string>
+		<key>installer_item_size</key>
+		<integer>214392</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.52.155</string>
+				<key>CFBundleVersion</key>
+				<string>452000155</string>
+				<key>minosversion</key>
+				<string>13.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>13.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.52.155</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>354508b6cde6ca10840ab2be009decaf70b695c9f2966d39569d9f1d39baa80d</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-150.0.7871.129.dmg</string>
+		<key>installer_item_size</key>
+		<integer>266495</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>150.0.7871.129</string>
+				<key>CFBundleVersion</key>
+				<string>7871.129</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>150.0.7871.129</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+			<string>testing</string>
+		</array>
+		<key>category</key>
+		<string>Development</string>
+		<key>description</key>
+		<string>Visual Studio Code is a code editor for macOS.</string>
+		<key>developer</key>
+		<string>Microsoft</string>
+		<key>display_name</key>
+		<string>Visual Studio Code</string>
+		<key>installer_item_hash</key>
+		<string>e1d43446be88c99396c90d6b86f605cd29318c809a8be375e4591c0be7b39221</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/VSCode-darwin-universal-1.132.0.dmg</string>
+		<key>installer_item_size</key>
+		<integer>488007</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.microsoft.VSCode</string>
+				<key>CFBundleName</key>
+				<string>Code</string>
+				<key>CFBundleShortVersionString</key>
+				<string>1.132.0</string>
+				<key>CFBundleVersion</key>
+				<string>1.132.0</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Visual Studio Code.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Visual Studio Code.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>VisualStudioCode</string>
+		<key>supported_architectures</key>
+		<array>
+			<string>arm64</string>
+			<string>x86_64</string>
+		</array>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>1.132.0</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string></string>
+		<key>description</key>
+		<string></string>
+		<key>developer</key>
+		<string>Slack</string>
+		<key>display_name</key>
+		<string>Slack</string>
+		<key>installer_item_hash</key>
+		<string>62a8f3d680fc141980eaf96f95264621557461f4b1e6c74d7be1776865bfb325</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Slack-4.50.128-macOS-4.50.128.dmg</string>
+		<key>installer_item_size</key>
+		<integer>115617</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.tinyspeck.slackmacgap</string>
+				<key>CFBundleName</key>
+				<string>Slack</string>
+				<key>CFBundleShortVersionString</key>
+				<string>4.50.128</string>
+				<key>CFBundleVersion</key>
+				<string>450000128</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Slack.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Slack.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Slack</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>4.50.128</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>blocking_applications</key>
+		<array>
+			<string>Google Chrome</string>
+		</array>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>category</key>
+		<string>Internet</string>
+		<key>description</key>
+		<string>Google Chrome web browser.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Chrome</string>
+		<key>icon_name</key>
+		<string>Chrome.png</string>
+		<key>installer_item_hash</key>
+		<string>1fddac1409bf0495d215d70009f568c6855aa8c805f2dda1748f40ba393a4a0e</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Chrome-149.0.7827.201.dmg</string>
+		<key>installer_item_size</key>
+		<integer>259494</integer>
+		<key>installer_type</key>
+		<string>copy_from_dmg</string>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.google.Chrome</string>
+				<key>CFBundleName</key>
+				<string>Chrome</string>
+				<key>CFBundleShortVersionString</key>
+				<string>149.0.7827.201</string>
+				<key>CFBundleVersion</key>
+				<string>7827.201</string>
+				<key>minosversion</key>
+				<string>12.0</string>
+				<key>path</key>
+				<string>/Applications/Google Chrome.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleShortVersionString</string>
+			</dict>
+		</array>
+		<key>items_to_copy</key>
+		<array>
+			<dict>
+				<key>destination_path</key>
+				<string>/Applications</string>
+				<key>source_item</key>
+				<string>Google Chrome.app</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>12.0</string>
+		<key>name</key>
+		<string>Chrome</string>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>remove_copied_items</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>149.0.7827.201</string>
+	</dict>
+	<dict>
+		<key>autoremove</key>
+		<false/>
+		<key>catalogs</key>
+		<array>
+			<string>production</string>
+		</array>
+		<key>description</key>
+		<string>Google Earth Pro desktop application.</string>
+		<key>developer</key>
+		<string>Google</string>
+		<key>display_name</key>
+		<string>Google Earth Pro</string>
+		<key>installed_size</key>
+		<integer>211155</integer>
+		<key>installer_item_hash</key>
+		<string>d783774421469808b4ae8fbc0f058f8577c6e668d4322c81aba0adc9cf56250e</string>
+		<key>installer_item_location</key>
+		<string>apps/hailsolve/Install Google Earth Pro -7.3.7.1155.dmg</string>
+		<key>installer_item_size</key>
+		<integer>84060</integer>
+		<key>installs</key>
+		<array>
+			<dict>
+				<key>CFBundleIdentifier</key>
+				<string>com.Google.GoogleEarthPro</string>
+				<key>CFBundleName</key>
+				<string>Google Earth Pro</string>
+				<key>CFBundleShortVersionString</key>
+				<string>7.3</string>
+				<key>CFBundleVersion</key>
+				<string>7.3.7.1155</string>
+				<key>minosversion</key>
+				<string>10.6.0</string>
+				<key>path</key>
+				<string>/Applications/Google Earth Pro.app</string>
+				<key>type</key>
+				<string>application</string>
+				<key>version_comparison_key</key>
+				<string>CFBundleVersion</string>
+			</dict>
+		</array>
+		<key>minimum_os_version</key>
+		<string>10.6.0</string>
+		<key>name</key>
+		<string>Install Google Earth Pro </string>
+		<key>receipts</key>
+		<array>
+			<dict>
+				<key>installed_size</key>
+				<integer>23314</integer>
+				<key>packageid</key>
+				<string>com.google.Keystone</string>
+				<key>version</key>
+				<string>0</string>
+			</dict>
+			<dict>
+				<key>installed_size</key>
+				<integer>187841</integer>
+				<key>packageid</key>
+				<string>com.Google.GoogleEarthPro</string>
+				<key>version</key>
+				<string>7.3.0</string>
+			</dict>
+		</array>
+		<key>unattended_install</key>
+		<false/>
+		<key>unattended_uninstall</key>
+		<false/>
+		<key>uninstall_method</key>
+		<string>removepackages</string>
+		<key>uninstallable</key>
+		<true/>
+		<key>version</key>
+		<string>7.3.7.1155</string>
+	</dict>
+</array>
+</plist>

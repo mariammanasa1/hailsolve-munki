@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Chrome.png</key>
+	<string>dc95b7084d2416681648cebfbcdbe5392ec6530d40586b045029f96ec963d98d</string>
+	<key>Install Google Earth Pro.png</key>
+	<string>447ec311f6dd0a0bb6fa7c0fcf5b7a9a54eaaa6cc0d2d0a4c8c67f6196548b2b</string>
+	<key>Slack.png</key>
+	<string>d122ea70044bbaf7cb7bbe6cc60221ab47dfe7c7008679adb831d1a75098a41c</string>
+	<key>VisualStudioCode.png</key>
+	<string>b15c5a84a7980350f4e123d3c997004226a50feaab058b88e47a437e7e67f94d</string>
+	<key>Zoom_1.png</key>
+	<string>6fd6ade3a51f13b9dc1440006083842361975ac2c5a442dfb1e434ad41ef694e</string>
+	<key>Zoom_2.png</key>
+	<string>7df4dfc9e45e86ef01a1704d186038b2a795ceaf18e6ea01bb0c71e1dcd55818</string>
+	<key>Zoom_3.png</key>
+	<string>03ff9ad56a4af3ecd657ee910acfa44a6c2ff50f01f876f9d76cf81d655bd525</string>
+	<key>Zoom_4.png</key>
+	<string>7df4dfc9e45e86ef01a1704d186038b2a795ceaf18e6ea01bb0c71e1dcd55818</string>
+</dict>
+</plist>

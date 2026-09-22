@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>catalogs</key>
+	<array>
+		<string>production</string>
+	</array>
+	<key>included_manifests</key>
+	<array/>
+	<key>managed_installs</key>
+	<array>
+		<string>HailSolve-disable-autoupdate</string>
+		<string>Chrome</string>
+		<string>Corporate Wallpaper Update</string>
+			<string>Slack</string>
+		<string>MunkiNotificationPreferences</string>
+		<string>munkitools</string>
+		<string>Windows-App-PWA</string>
+			<string>Zoom</string>
+		</array>
+		<key>optional_installs</key>
+		<array>
+			<string>VisualStudioCode</string>
+		</array>
+		<key>managed_uninstalls</key>
+	<array/>
+</dict>
+</plist>

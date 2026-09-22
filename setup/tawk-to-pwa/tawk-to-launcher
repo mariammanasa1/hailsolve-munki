@@ -1,0 +1,18 @@
+#!/bin/zsh
+
+url="https://dashboard.tawk.to/"
+
+chrome_app="/Applications/Google Chrome.app"
+edge_app="/Applications/Microsoft Edge.app"
+
+if [[ -d "$chrome_app" ]]; then
+  /usr/bin/open -na "$chrome_app" --args --app="$url"
+  exit 0
+fi
+
+if [[ -d "$edge_app" ]]; then
+  /usr/bin/open -na "$edge_app" --args --app="$url"
+  exit 0
+fi
+
+exec /usr/bin/open "$url"

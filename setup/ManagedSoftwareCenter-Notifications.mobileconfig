@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>NotificationSettings</key>
+			<array>
+				<dict>
+					<key>AlertType</key>
+					<integer>2</integer>
+					<key>BadgesEnabled</key>
+					<true/>
+					<key>BundleIdentifier</key>
+					<string>com.googlecode.munki.ManagedSoftwareCenter</string>
+					<key>NotificationsEnabled</key>
+					<true/>
+					<key>ShowInLockScreen</key>
+					<true/>
+					<key>ShowInNotificationCenter</key>
+					<true/>
+					<key>SoundsEnabled</key>
+					<true/>
+				</dict>
+			</array>
+			<key>PayloadDescription</key>
+			<string>Shows Managed Software Center update notifications as on-screen alerts.</string>
+			<key>PayloadDisplayName</key>
+			<string>Managed Software Center Notifications</string>
+			<key>PayloadIdentifier</key>
+			<string>com.hailsolve.notifications.managedsoftwarecenter.settings</string>
+			<key>PayloadOrganization</key>
+			<string>HailSolve</string>
+			<key>PayloadType</key>
+			<string>com.apple.notificationsettings</string>
+			<key>PayloadUUID</key>
+			<string>376F5F8D-81EF-49A8-83EF-EAAA9A545754</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Configures Managed Software Center notifications to appear on screen instead of only collecting in Notification Center.</string>
+	<key>PayloadDisplayName</key>
+	<string>Managed Software Center Notification Alerts</string>
+	<key>PayloadIdentifier</key>
+	<string>com.hailsolve.notifications.managedsoftwarecenter</string>
+	<key>PayloadOrganization</key>
+	<string>HailSolve</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>E1585A4B-B14D-4AB4-A678-F914088C21D8</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,5 @@
+#!/bin/zsh
+
+/bin/rm -rf "/Applications/Windows App.app"
+
+exit 0

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>installer_item_location</key>
+	<string>PS_v4.17.22_mac.dmg</string>
+	<key>name</key>
+	<string>printerdriver</string>
+</dict>
+</plist>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>HailSolve override: imports the latest Zoom package into the production Munki catalog.</string>
+	<key>Identifier</key>
+	<string>com.hailsolve.autopkg.munki.Zoom</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/hailsolve</string>
+		<key>NAME</key>
+		<string>Zoom</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>blocking_applications</key>
+			<array>
+				<string>zoom.us</string>
+			</array>
+			<key>catalogs</key>
+			<array>
+				<string>production</string>
+			</array>
+			<key>description</key>
+			<string>Zoom video conferencing client.</string>
+			<key>developer</key>
+			<string>Zoom</string>
+			<key>display_name</key>
+			<string>Zoom</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>unattended_install</key>
+			<false/>
+			<key>unattended_uninstall</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>1.1</string>
+	<key>ParentRecipe</key>
+	<string>com.github.homebysix.munki.Zoom</string>
+	<key>ParentRecipeTrustInfo</key>
+	<dict>
+		<key>non_core_processors</key>
+		<dict/>
+		<key>parent_recipes</key>
+		<dict>
+			<key>com.github.hansen-m.download.zoomus</key>
+			<dict>
+				<key>git_hash</key>
+				<string>19f9cd527d309f57360b9e3f42da508878e27ae5</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.hansen-m-recipes/Zoom/Zoom.download.recipe</string>
+				<key>sha256_hash</key>
+				<string>3c4a2f325de4d51163c93505dd134918c9b2cae5089f555d59fac62f14bce007</string>
+			</dict>
+			<key>com.github.homebysix.munki.Zoom</key>
+			<dict>
+				<key>git_hash</key>
+				<string>9b03b1f75535e4dfa0e924873b2ad1f574a0c3fc</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.homebysix-recipes/Zoom/Zoom.munki.recipe</string>
+				<key>sha256_hash</key>
+				<string>e356aaad5bb94a851debfebefcee7ec83409f92f76704465593af69d997b7f63</string>
+			</dict>
+			<key>com.github.homebysix.pkg.Zoom</key>
+			<dict>
+				<key>git_hash</key>
+				<string>d4b8fb027f86c7c78353104cd86876574b4e33d9</string>
+				<key>path</key>
+				<string>~/Library/AutoPkg/RecipeRepos/com.github.autopkg.homebysix-recipes/Zoom/Zoom.pkg.recipe</string>
+				<key>sha256_hash</key>
+				<string>e36a08b43e79ec2300e29d265805224f600adfff3f8444b80deaa5c26eb5bc4e</string>
+			</dict>
+		</dict>
+	</dict>
+</dict>
+</plist>
