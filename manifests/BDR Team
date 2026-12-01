@@ -13,18 +13,18 @@
 		<string>HailSolve-disable-autoupdate</string>
 		<string>Chrome</string>
 		<string>Corporate Wallpaper Update</string>
-			<string>Slack</string>
+		<string>Slack</string>
 		<string>MunkiNotificationPreferences</string>
 		<string>munkitools</string>
 		<string>Tawk.to-PWA</string>
-			<string>Zoom</string>
-		</array>
-		<key>optional_installs</key>
-		<array>
-			<string>VisualStudioCode</string>
-			<string>MicrosoftTeams</string>
-		</array>
-		<key>managed_uninstalls</key>
+		<string>Zoom</string>
+		<string>MicrosoftTeams</string>
+	</array>
+	<key>managed_uninstalls</key>
 	<array/>
+	<key>optional_installs</key>
+	<array>
+		<string>VisualStudioCode</string>
+	</array>
 </dict>
 </plist>
