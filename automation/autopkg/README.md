@@ -8,6 +8,7 @@ Managed by AutoPkg:
 - Google Chrome
 - Zoom
 - Google Earth Pro
+- Microsoft Teams (new Teams)
 
 Left manual/custom:
 
@@ -57,7 +58,7 @@ Repository health is checked every 30 minutes by
 `com.hailsolve.munki-repo-health`. It sends a local notification only when the
 state changes to unhealthy or recovers.
 
-The retention helper intentionally targets only the four AutoPkg-managed app
+The retention helper intentionally targets only the five AutoPkg-managed app
 families and never deletes unrelated/orphaned custom packages. It keeps three
 versions of each catalog/OS variant and requires a recoverable local archive
 when applying changes:

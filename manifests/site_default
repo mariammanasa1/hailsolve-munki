@@ -23,6 +23,7 @@
 		<key>optional_installs</key>
 		<array>
 			<string>VisualStudioCode</string>
+			<string>MicrosoftTeams</string>
 		</array>
 		<key>managed_uninstalls</key>
 	<array/>

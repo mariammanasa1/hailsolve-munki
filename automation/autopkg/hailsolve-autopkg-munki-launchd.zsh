@@ -29,6 +29,7 @@ recipes=(
   "Chrome.hailsolve.munki.recipe"
   "Zoom.hailsolve.munki.recipe"
   "GoogleEarthPro.hailsolve.munki.recipe"
+  "MicrosoftTeams.hailsolve.munki.recipe"
 )
 
 mkdir -p "$LOG_DIR"

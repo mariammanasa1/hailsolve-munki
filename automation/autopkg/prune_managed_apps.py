@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
-TARGETS = {"Chrome", "Slack", "Zoom", "Install Google Earth Pro "}
+TARGETS = {"Chrome", "Slack", "Zoom", "Install Google Earth Pro ", "MicrosoftTeams"}
 
 
 def version_key(value: str):
