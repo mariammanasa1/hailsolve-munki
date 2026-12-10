@@ -72,8 +72,6 @@ for plist in "$slack_plist" "$zoom_plist" "$chrome_plist"; do
 	/usr/bin/plutil -lint "$plist" >/dev/null
 done
 
-# Flush preference caches. Running applications may still require a restart.
-/usr/bin/killall cfprefsd >/dev/null 2>&1 || true
 
 echo "Installed HailSolve app update-notification policies; VS Code update checks are allowed."
 exit 0
